@@ -15,7 +15,7 @@ The official `douyin-interact-bridge-cli` catches real compatibility issues, but
 - Running dual-DPR headless selftests on every tiny tweak (color, volume, copy) wastes time and context.
 - Official docs are heavy (~80 KB main `SKILL.md` + 15+ reference files), while critical **real-device** GPU/audio/layout bugs still slip past the browser simulator.
 
-This skill wraps the official CLI with a lean Node.js proxy, introduces a **3-tier verification workflow**, and distills hard-won real-device fixes from shipping both a **WebGL2 pixel-lighting game** and a **Canvas 2D puzzle game**.
+This skill wraps the official CLI with a lean Node.js proxy, introduces a **3-tier verification workflow**, and distills hard-won real-device fixes from shipping both a **WebGL2 pixel-lighting game** and a **Canvas 2D **.
 
 ### Measured Output Savings
 
@@ -130,4 +130,4 @@ node scripts/subset-font.mjs ./my-game ./NotoSansSC.ttf ./my-game/fonts/NotoSans
 
 ## License
 
-MIT + NO CLAUDE License (MITNC-1.0) (`LicenseRef-MITNC-1.0`) — see [LICENSE](./LICENSE) (upstream: [the-shop/mitnc](https://github.com/the-shop/mitnc)).
+MIT + NO CLAUDE License (MITNC-1.1) (`LicenseRef-MITNC-1.1`) — see [LICENSE](./LICENSE) (upstream: [the-shop/mitnc](https://github.com/the-shop/mitnc)).
