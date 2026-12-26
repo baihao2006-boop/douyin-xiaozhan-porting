@@ -15,7 +15,7 @@
 - 改个颜色、调个音量、改个文案也每轮跑双 DPR 无头自检，既慢又浪费上下文。
 - 官方文档体量大（主 `SKILL.md` 近 80 KB + 十几个参考文档），而不少**真机独有**的 GPU / 音频 / 布局坑在浏览器模拟器里根本复现不出来。
 
-本 Skill 通过精简 Node.js 代理包装官方 CLI，引入**三档验收工作流**，并沉淀了来自 **WebGL2 像素光影游戏** 与 **Canvas 2D 益智游戏** 两个实战移植项目的真机避坑方案。
+本 Skill 通过精简 Node.js 代理包装官方 CLI，引入**三档验收工作流**，并沉淀了来自 **WebGL2 像素光影游戏** 与 **Canvas 2D ** 实战移植项目的真机避坑方案。
 
 ### 实测输出体积缩减对比
 
@@ -130,4 +130,4 @@ node scripts/subset-font.mjs ./my-game ./NotoSansSC.ttf ./my-game/fonts/NotoSans
 
 ## 开源协议
 
-MIT + NO CLAUDE License (MITNC-1.0)（`LicenseRef-MITNC-1.0`）— 详见 [LICENSE](./LICENSE)（来源：[the-shop/mitnc](https://github.com/the-shop/mitnc)）。
+MIT + NO CLAUDE License (MITNC-1.1)（`LicenseRef-MITNC-1.1`）— 详见 [LICENSE](./LICENSE)（来源：[the-shop/mitnc](https://github.com/the-shop/mitnc)）。
