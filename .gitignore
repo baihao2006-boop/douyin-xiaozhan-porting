@@ -1,0 +1,6 @@
+node_modules/
+.dy-lean-logs/
+*.zip
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,17 @@
+{
+  "cliBinary": "douyin-interact-bridge-cli",
+  "iterateMode": "fast",
+  "debugSelftestDpr": "1",
+  "releaseGateDpr": "both",
+  "releaseGateDetailColdStart": true,
+  "saveRawLogsDir": "auto-temp",
+  "maxWarningsShown": 10,
+  "maxLargestFilesShown": 5,
+  "audio": {
+    "sampleRate": 44100,
+    "stereoMinKbps": 128,
+    "maxId3Bytes": 16384,
+    "targetBgmPeak": 0.65,
+    "targetBgmRms": 0.141
+  }
+}

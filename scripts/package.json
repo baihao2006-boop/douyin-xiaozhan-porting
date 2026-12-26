@@ -1,0 +1,15 @@
+{
+  "name": "douyin-xiaozhan-porting-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency lean CLI wrapper and MP3 verifier for Douyin Xiaozhan porting, plus optional audio transcoding and CJK TTF subsetting utilities.",
+  "engines": {
+    "node": ">=20"
+  },
+  "optionalDependencies": {
+    "lamejs": "^1.2.1",
+    "mpg123-decoder": "^0.9.9",
+    "subset-font": "^2.1.0"
+  }
+}

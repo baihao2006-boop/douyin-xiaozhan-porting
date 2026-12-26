@@ -1,0 +1,40 @@
+{
+  "steps": [
+    {
+      "id": "feed-tap-primary",
+      "name": "Tap interactive element on Feed",
+      "scene": "feed",
+      "canvas_point": { "x": 0.50, "y": 0.45 },
+      "gesture": { "type": "tap" },
+      "expect": {
+        "region_change": { "x": 0.10, "y": 0.25, "width": 0.80, "height": 0.45, "min_fraction": 0.01 }
+      }
+    },
+    {
+      "id": "feed-enter-detail",
+      "name": "Tap self-drawn entry button to open Detail",
+      "scene": "feed",
+      "canvas_point": { "x": 0.50, "y": 0.82 },
+      "gesture": { "type": "tap" },
+      "expect": { "scene": "detail" }
+    },
+    {
+      "id": "detail-core-action",
+      "name": "Perform core interaction in Detail",
+      "scene": "detail",
+      "canvas_point": { "x": 0.50, "y": 0.50 },
+      "gesture": { "type": "tap" },
+      "expect": {
+        "region_change": { "x": 0.08, "y": 0.25, "width": 0.84, "height": 0.55, "min_fraction": 0.01 }
+      }
+    },
+    {
+      "id": "feed-return-reenter",
+      "name": "Re-enter Detail after returning to Feed",
+      "scene": "feed-return",
+      "canvas_point": { "x": 0.50, "y": 0.82 },
+      "gesture": { "type": "tap" },
+      "expect": { "scene": "detail" }
+    }
+  ]
+}
