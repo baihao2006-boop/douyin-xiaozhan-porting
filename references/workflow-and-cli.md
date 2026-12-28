@@ -42,3 +42,26 @@ Override per run with `--profile <path/to/profile.json>`.
   - Real-device preview (`real-device-preview <task_id> --mode preview --json`) requires Douyin app `41.6.0+` signed into the same account as the CLI.
   - Windows iPhone USB debugging requires `iOS 17.4+` plus **Apple USB drivers + Apple Mobile Device Service** (otherwise `gamedock devices` fails with `code: 9`).
 - **Disclaimer**: Browser simulator pass does not guarantee real-device parity — always verify first screen, round-2 restart, tall-screen margins, BGM, and short SFX on a real phone.
+
+## 4. Anti-Loop Playbook & Windows Edge Headless Pitfalls
+
+### Why Agents Loop on Headless Selftests
+
+When `douyin-interact-bridge-cli preview --actions ...` fails on Windows machines that only have **Microsoft Edge 159** (no Chrome), two symptoms look deceptively like broken game hitboxes:
+- `visibilitychange → {"state":"hidden"}` fires ~6–8 s after launch (with no matching `show`) when `--evidence` screenshots overlap an idle `rAF` loop, pausing a well-behaved game mid-animation.
+- `Chrome Input.dispatchTouchEvent 超时或已取消: context deadline exceeded` (`dispatch_failed`).
+
+`dy-cli-lean.mjs` detects both automatically and emits a `diagnostics` block whenever `!ok && (hasDispatchTimeout || hiddenEvents > 0)`.
+
+### 2-Retry Circuit-Breaker
+
+1. **Failure #1 — Read facts before editing**: open `rawLog` STDERR and the failure screenshot immediately. Look for `visibilitychange: hidden`, `dispatch_failed`, NaN hitboxes, or `onPointer` not exported. Never tweak coordinates or animation speed blind.
+2. **Failure #2 — Isolate browser vs code (max 1 diagnostic run)**: run `selftest --dpr 1 --actions ...` **without `--evidence`** (or test a known-good reference ZIP with a 1-step tap).
+   - If the reference ZIP also hits `visibilitychange: hidden` / `dispatch_failed`, it is a headless browser environment issue — **stop retrying immediately**.
+3. **Hand off cleanly**: ensure unit tests (e.g. Node logic verification), `fast` (`check + pack`), and Detail cold-start (`--scene detail --dpr 1`) pass; report exact passed vs blocked/not-covered items honestly; deliver the ZIP and persistent local preview for human/real-device verification. Never ignore `hide`, never downgrade `touch` to `mouse`, never fake-pass.
+
+### Additional Windows PowerShell 5.1 Traps
+
+- **UTF-8 BOM breaks CLI JSON parsing**: `Set-Content -Encoding UTF8` writes a BOM that breaks `--actions` parsing. Write JSON with `node -e "fs.writeFileSync(...)"` or file-write tools instead.
+- **`npm.ps1` ExecutionPolicy block**: call `npm.cmd` instead of `npm` inside PowerShell 5.1.
+- **Strict `actions.json` schema**: do not add unknown keys like `"version"` or `"wait_ms"`; copy `templates/actions.template.json` verbatim.

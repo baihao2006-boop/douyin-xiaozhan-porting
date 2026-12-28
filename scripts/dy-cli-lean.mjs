@@ -221,7 +221,7 @@ function summarizePack(data, exitCode, rawBytes, rawLog, cfg) {
   };
 }
 
-function summarizeSelftest(data, exitCode, rawBytes, rawLog, scene, dpr) {
+function summarizeSelftest(data, exitCode, rawBytes, rawLog, scene, dpr, stderr = '') {
   if (!data) {
     return { ok: false, exitCode, scene, dpr, parseError: 'Failed to extract JSON from CLI output', rawBytes, rawLog };
   }
@@ -264,8 +264,17 @@ function summarizeSelftest(data, exitCode, rawBytes, rawLog, scene, dpr) {
     mismatch: c.dpr_layout_mismatch,
   }));
 
-  return {
-    ok: !!data.ok && exitCode === 0,
+  const ok = !!data.ok && exitCode === 0;
+  const callsText = Array.isArray(rep.calls) ? rep.calls.join('\n') : '';
+  const hiddenMatches = String(stderr || callsText).match(/visibilitychange[^\n]*hidden/gi);
+  const hiddenEvents = hiddenMatches ? hiddenMatches.length : 0;
+  const hasDispatchTimeout =
+    failedSteps.some((s) => s.error === 'dispatch_failed') ||
+    String(st.error || '').includes('dispatchTouchEvent');
+  const browser = st.environment?.browser ?? null;
+
+  const summary = {
+    ok,
     exitCode,
     command: 'selftest',
     scene: scene || 'feed',
@@ -287,6 +296,17 @@ function summarizeSelftest(data, exitCode, rawBytes, rawLog, scene, dpr) {
     rawBytes,
     rawLog,
   };
+
+  if (!ok && (hasDispatchTimeout || hiddenEvents > 0)) {
+    summary.diagnostics = {
+      browser,
+      hiddenEvents,
+      hasDispatchTimeout,
+      hint: 'Detected visibilitychange:hidden / Input.dispatchTouchEvent timeout (common on Windows Headless Edge + --evidence or idle rAF). Do NOT retry blindly: inspect rawLog STDERR, run at most 1 single-DPR selftest without --evidence (or compare a known-good ZIP); if it persists, stop looping and hand off ZIP + local preview for human/real-device verification.',
+    };
+  }
+
+  return summary;
 }
 
 function main() {
@@ -383,7 +403,7 @@ function main() {
       console.log(JSON.stringify({ ok: false, exitCode: r.exitCode, spawnError: r.spawnError, rawLog }, null, 2));
       process.exit(r.exitCode || 1);
     }
-    const summary = summarizeSelftest(extractTrailingJson(r.stdout), r.exitCode, r.stdout.length, rawLog, scene, dpr);
+    const summary = summarizeSelftest(extractTrailingJson(r.stdout), r.exitCode, r.stdout.length, rawLog, scene, dpr, r.stderr);
     console.log(JSON.stringify(summary, null, 2));
     process.exit(r.exitCode);
   }
@@ -411,7 +431,7 @@ function main() {
       '--evidence', feedEv,
     ]);
     const feedLog = saveRawLog(logsDir, 'gate-feed', rf.stdout, rf.stderr);
-    const feedSum = summarizeSelftest(extractTrailingJson(rf.stdout), rf.exitCode, rf.stdout.length, feedLog, 'feed', gateDpr);
+    const feedSum = summarizeSelftest(extractTrailingJson(rf.stdout), rf.exitCode, rf.stdout.length, feedLog, 'feed', gateDpr, rf.stderr);
 
     let detailSum = null;
     if (feedSum.ok && cfg.releaseGateDetailColdStart) {
@@ -424,7 +444,7 @@ function main() {
         '--evidence', detailEv,
       ]);
       const detailLog = saveRawLog(logsDir, 'gate-detail', rd.stdout, rd.stderr);
-      detailSum = summarizeSelftest(extractTrailingJson(rd.stdout), rd.exitCode, rd.stdout.length, detailLog, 'detail', '1');
+      detailSum = summarizeSelftest(extractTrailingJson(rd.stdout), rd.exitCode, rd.stdout.length, detailLog, 'detail', '1', rd.stderr);
     }
 
     const ok = feedSum.ok && (!detailSum || detailSum.ok);

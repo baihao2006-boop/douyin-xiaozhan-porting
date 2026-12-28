@@ -11,6 +11,7 @@ Douyin Xiaozhan blocks runtime Web Audio synthesis (`common.runtime-audio`). All
 2. **`lamejs` `MPEGMode is not defined` under Node ESM**: `lame.all.js` relies on non-strict globals; load it inside `node:vm` (implemented in `scripts/transcode-mp3.mjs`).
 3. **Third-party MP3 bloat & distortion**: external music files are often `48000 Hz`, carry `~1 MB` ID3v2 cover-art tags, and peak above `0 dBFS`. Always transcode via `scripts/transcode-mp3.mjs` (4-point cubic resample → `44100 Hz`, strip ID3v2, gentle gain tame, click-free boundary fades) and verify with `scripts/verify-mp3.mjs`.
 4. **Phone speaker audibility**: avoid double attenuation (low mastered peak × tiny runtime volume). Keep SFX normalized around `0.80–0.92` peak with crisp mid/high transients so small phone speakers don't lose low-frequency thuds beneath the BGM. Keep BGM quiet (`0.12–0.16` in runtime volume) and duck it further during voice/duel cues.
+5. **Restrained tap/click SFX**: avoid triggering synthetic click/select SFX on every single tap unless the user explicitly likes it — frequent click sounds easily feel noisy on mobile. For minimalist puzzle/utility experiences, **error SFX + `dy.vibrateShort({ type: 'light' })`** alone is often cleaner.
 
 ## 2. `AudioShim` Runtime Contract Red Lines
 
@@ -30,3 +31,4 @@ Before running `gate` / uploading, verify these 5 frequently missed bugs:
 3. **Match saved list length to rendered list length**: e.g. if cloud save keeps top 10 scores, do not hardcode `Math.min(8, list.length)` in rendering.
 4. **Retry failed cloud-save reads**: don't just store a cooldown timestamp on read failure — schedule a retry timer so transient network blips still recover progress.
 5. **Never inspect URL query flags at module top level**: parse debug flags after scene/app initialization, not when `activeScene` is still `null`.
+6. **Reset completed runs on Feed → Detail re-entry**: in `detail.mount()`, preserve state only while in progress (`!state || state.stageStatus === 'passed'`), so returning from Feed via「重新开始」launches a fresh randomized run instead of reopening the old victory screen.

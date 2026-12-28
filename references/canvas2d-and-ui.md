@@ -48,3 +48,17 @@ On DPR 2 (2× pixel count), CPU-heavy Canvas 2D frames saturate the main thread 
 
 - **Complex procedural vector art / sprites**: bake them once offline into PNG sprite atlases using headless Chrome/Edge (`--headless=new --user-data-dir=<temp> --no-first-run --disable-extensions`), then draw with fast `drawImage` slices at runtime. Keep source baking scripts outside the game directory.
 - **Chinese / CJK fonts**: never ship `.woff2` (unsupported/stripped) or huge 10 MB+ `.ttf` files. Use `scripts/subset-font.mjs` to auto-scan every `.js`/`.mjs`/`.json`/`.html` file in the game project and emit a `~200 KB` TTF subset with `missing=0`. Re-run after adding any new UI copy or symbols (like `(` `)` or new labels).
+
+## 6. First-Pass Canvas 2D & SDK Integration Pitfalls
+
+1. **Cold-start `applyCanvasSize()` early-return trap**: initialize `view = { dpr: 0, cssW: 0, cssH: 0 }`, **never** `{ dpr: 1, cssW: 390, cssH: 844 }`. If Detail cold-start opens at `390×844` DPR 1, matching initial values cause `applyCanvasSize()` to return `false`, skipping `view.scale` and leaving the background black or 2× zoomed.
+2. **`safe-layout.js` return-shape trap**: `placeCenteredHitbox()` returns `{ x, y, width, height }` — **not** `{ w, h }` — and `spec.preferredY` is the button **center Y** (`rawTop = preferredY - h / 2`), not top edge. Reading `.w`/`.h` produces `NaN` hitboxes and invisible unclickable CTA buttons.
+3. **Wall-clock short UI transitions**: drive brief animations (e.g. 0.5–1.0 s checkbox morph/spinner/expand) from `performance.now()` elapsed time instead of clamped `dt <= 0.05` so software rasterization never crawls in slow motion.
+4. **Dynamic Detail subpackage**: in `main.js`, load Detail via `import('./scenes/detail.js')` (zero static imports of Detail/stages) and move Detail-only images into `detail/assets/` so Feed stays fast and CLI `h5.convert` succeeds.
+5. **Never self-blit `LayerCache`**: avoid passing `bgCache.ctx` into `bgCache.render(...)`; use a dedicated 1× CSS-res offscreen background canvas rebuilt only when `sizeChanged` / `bgDirty`.
+6. **Real `dy` SDK contract & scene exports**:
+   - Call `const ready = dy.deferFeedReady()` synchronously at top level and invoke `ready()` once after the first painted interactive frame.
+   - `dy.watchSafeArea()` returns `{ supportsChanges, unsubscribe() }` — not a bare unsubscribe function.
+   - `dy.exitDetail()` does not exist on the real SDK; omit fake "back to cover" buttons calling it.
+   - Export `onPointer`, `onPause`, and `onResume` from every scene module's returned object.
+7. **Image compression & replay variety**: compress mobile photos/tiles to target display resolution (`240–640 px`, JPEG `Q75–78`). For multi-stage puzzle/selection games, hoist shuffle-bags (`createSceneDeck` / `createMultiDeck`) to module level and deduplicate `assetKey` across stages within a run so replays don't repeat the same images.
